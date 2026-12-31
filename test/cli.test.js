@@ -13,7 +13,7 @@ const source = join(directory, 'note.md');
 writeFileSync(source, '\uFEFF# Hello\n\n<script>alert(1)</script>\n');
 after(() => rmSync(directory, { recursive: true }));
 
-/** @param {string[]} args @param {string} [input] */
+/** @param {string[]} args @param {string | Buffer} [input] */
 const run = (args, input = '') =>
   spawnSync(process.execPath, [CLI, ...args], { input, encoding: 'utf8', timeout: 20_000 });
 
@@ -76,4 +76,30 @@ test('serve prints its address and stops cleanly', async () => {
   } finally {
     child.kill('SIGKILL');
   }
+});
+
+test('refuses standard input that is not UTF-8, as it does for files', () => {
+  const bytes = Buffer.from('caf\xe9', 'latin1');
+  const file = join(directory, 'latin1.md');
+  writeFileSync(file, bytes);
+  for (const result of [run(['render'], bytes), run(['render', file])]) {
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /not valid UTF-8/);
+  }
+  assert.match(run(['render'], '\uFEFF# \uFFFDé').stdout, /<h1>\uFFFDé<\/h1>/);
+});
+
+test('a reader that closes the pipe early is not a failure', async () => {
+  // The page must be larger than a pipe holds, or it is written before the pipe closes.
+  const child = spawn(process.execPath, [CLI, 'render'], { timeout: 20_000 });
+  let errors = '';
+  child.stderr.setEncoding('utf8').on('data', (text) => {
+    errors += text;
+  });
+  child.stdout.once('data', () => child.stdout.destroy());
+  child.stdin.end('word\n\n'.repeat(50_000));
+  const [code] = await once(child, 'close');
+  assert.equal(errors, '');
+  assert.equal(code, 0);
 });
