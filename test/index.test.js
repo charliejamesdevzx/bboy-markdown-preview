@@ -263,3 +263,15 @@ test('the background renderer stops slow documents and recovers', async () => {
     await fresh.close();
   }
 });
+
+test('a document can declare its language', () => {
+  assert.match(
+    renderDocument('Kumusta', { lang: 'fil-ph' }),
+    /^<!DOCTYPE html>\n<html lang="fil-PH">\n/,
+  );
+  // The language is unknown unless it is given, and a wrong one is worse than none.
+  assert.match(renderDocument('hi'), /^<!DOCTYPE html>\n<html>\n/);
+  for (const lang of ['', 'en_US', 'english language', 'en" onload="alert(1)']) {
+    assert.throws(() => renderDocument('hi', { lang }), /Language must be/, lang);
+  }
+});
