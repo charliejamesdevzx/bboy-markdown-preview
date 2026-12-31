@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { isUtf8 } from 'node:buffer';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -25,6 +26,12 @@ Exit codes: 0 success, 1 document cannot be rendered, 2 usage or file error`;
 function stop(message, code) {
   console.error(message);
   process.exitCode = code;
+}
+
+function readStandardInput() {
+  const bytes = readFileSync(0);
+  if (!isUtf8(bytes)) throw new Error('Standard input is not valid UTF-8 text');
+  return bytes.toString('utf8');
 }
 
 async function main() {
@@ -56,8 +63,7 @@ async function main() {
     return;
   }
 
-  const text =
-    file === undefined ? readFileSync(0, 'utf8') : (await openDocument(file).read()).text;
+  const text = file === undefined ? readStandardInput() : (await openDocument(file).read()).text;
   const title = values.title ?? (file === undefined ? 'Document' : basename(file));
   /** @type {string} */
   let html;
@@ -79,6 +85,11 @@ async function main() {
     return stop(`Error: ${values.output} already exists. Use --force to replace it`, 2);
   }
 }
+
+// A reader such as head may close the pipe early.
+process.stdout.on('error', (error) => {
+  if (/** @type {NodeJS.ErrnoException} */ (error).code !== 'EPIPE') throw error;
+});
 
 main().catch((error) => {
   stop(`Error: ${error instanceof Error ? error.message : String(error)}`, 2);
