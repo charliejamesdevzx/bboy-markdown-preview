@@ -2,7 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { ConflictError, openDocument } from './document-file.js';
-import { imagePolicy, MAX_INPUT_LENGTH, STYLE_SOURCE } from './render.js';
+import { imagePolicy, languageTag, MAX_INPUT_LENGTH, STYLE_SOURCE } from './render.js';
 import { createRenderer } from './renderer.js';
 
 const ADDRESS = '127.0.0.1';
@@ -60,12 +60,20 @@ async function readJson(request) {
 
 /**
  * Starts the editor on the loopback interface.
- * @param {{ file?: string, port?: number, remoteImages?: boolean, renderTimeout?: number }} [options]
- *   file is the only file that can be read or saved; without it the editor starts empty
+ * @param {{ file?: string, port?: number, remoteImages?: boolean, renderTimeout?: number, lang?: string }} [options]
+ *   file is the only file that can be read or saved; without it the editor starts empty. lang is the
+ *   language that previews and exported pages declare
  * @returns {Promise<{ url: string, port: number, token: string, close: () => Promise<void> }>}
  *   url contains the session token, so treat it like a password while the server runs
  */
-export async function startServer({ file, port = 0, remoteImages = false, renderTimeout } = {}) {
+export async function startServer({
+  file,
+  port = 0,
+  remoteImages = false,
+  renderTimeout,
+  lang,
+} = {}) {
+  const language = lang === undefined ? undefined : languageTag(lang);
   const document = file === undefined ? undefined : openDocument(file);
   // Fail now rather than in the browser if the file is missing or unreadable.
   await document?.read();
@@ -157,6 +165,7 @@ export async function startServer({ file, port = 0, remoteImages = false, render
       const html = await renderer.render(markdown, {
         title: document?.name ?? 'Untitled',
         remoteImages,
+        lang: language,
         // The server does not serve files, so a relative image could only appear broken.
         relativeImages: body.forExport === true,
       });

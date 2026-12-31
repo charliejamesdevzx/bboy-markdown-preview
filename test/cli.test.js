@@ -103,3 +103,13 @@ test('a reader that closes the pipe early is not a failure', async () => {
   assert.equal(errors, '');
   assert.equal(code, 0);
 });
+
+test('--lang declares the language of the page', () => {
+  assert.match(run(['render', '--lang', 'pt-BR'], 'Olá').stdout, /<html lang="pt-BR">/);
+  for (const command of ['render', 'serve']) {
+    const refused = run([command, '--lang', 'en_US'], 'x');
+    assert.equal(refused.status, 2, command);
+    assert.equal(refused.stdout, '');
+    assert.match(refused.stderr, /Language must be/);
+  }
+});

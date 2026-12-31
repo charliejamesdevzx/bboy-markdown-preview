@@ -342,3 +342,16 @@ test('listens on the loopback address only', async (t) => {
     }),
   );
 });
+
+test('previews and exports declare the language of the document', async () => {
+  const target = await startServer({ lang: 'fil' });
+  try {
+    for (const forExport of [false, true]) {
+      const { text } = await post('/api/render', { markdown: 'Kumusta', forExport }, {}, target);
+      assert.match(JSON.parse(text).html, /<html lang="fil">/);
+    }
+  } finally {
+    await target.close();
+  }
+  await assert.rejects(startServer({ lang: 'en_US' }), /Language must be/);
+});

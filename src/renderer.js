@@ -4,7 +4,7 @@ import { MAX_INPUT_LENGTH } from './render.js';
 /** Time allowed for one document, in milliseconds. */
 export const RENDER_TIMEOUT = 10_000;
 
-/** @typedef {import('./render.js').RenderOptions & { title?: string }} DocumentOptions */
+/** @typedef {import('./render.js').RenderOptions & { title?: string, lang?: string }} DocumentOptions */
 
 /**
  * Renders in a separate thread that is stopped when it takes too long. Some Markdown is

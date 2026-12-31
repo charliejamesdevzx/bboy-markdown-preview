@@ -148,12 +148,28 @@ export const imagePolicy = (remoteImages) =>
   `img-src 'self' data:${remoteImages ? ' https: http:' : ''}`;
 
 /**
+ * Checks a BCP 47 language tag, such as "en" or "pt-BR", and returns its standard spelling. A valid
+ * tag has only letters, digits and hyphens, so it is safe in an attribute.
+ * @param {string} tag
+ */
+export function languageTag(tag) {
+  try {
+    const [canonical] = Intl.getCanonicalLocales(tag);
+    if (canonical !== undefined) return canonical;
+  } catch {
+    // Reported below.
+  }
+  throw new RangeError('Language must be a tag such as en or pt-BR');
+}
+
+/**
  * Converts Markdown to a complete HTML page that cannot run scripts.
  * @param {string} text
- * @param {RenderOptions & { title?: string }} [options]
+ * @param {RenderOptions & { title?: string, lang?: string }} [options] lang tells screen readers and
+ *   translators the language of the text; without it the page does not claim one
  */
 export function renderDocument(text, options = {}) {
-  const { title = 'Document', remoteImages = false } = options;
+  const { title = 'Document', remoteImages = false, lang } = options;
   const policy = [
     "default-src 'none'",
     imagePolicy(remoteImages),
@@ -162,7 +178,7 @@ export function renderDocument(text, options = {}) {
     "form-action 'none'",
   ].join('; ');
   return `<!DOCTYPE html>
-<html>
+<html${lang === undefined ? '' : ` lang="${languageTag(lang)}"`}>
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${policy}">

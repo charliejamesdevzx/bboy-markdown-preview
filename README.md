@@ -34,6 +34,8 @@ bboy-markdown-preview render notes.md -o notes.html
 bboy-markdown-preview render --title "Trip notes" < notes.md > notes.html
 ```
 
+Add `--lang` with a language tag, such as `--lang pt-BR`, so that screen readers pronounce the page correctly and browsers offer the right translation. It works with `serve` too. Without it the page does not declare a language.
+
 `-o` never replaces an existing file unless you add `--force`. Exit codes are `0` for success, `1` when a document cannot be rendered, and `2` for a usage or file error.
 
 ## Images
@@ -48,7 +50,7 @@ Embedded `data:` images work when they are PNG, GIF, JPEG or WebP. Images with a
 import { renderDocument, renderMarkdown, startServer } from 'bboy-markdown-preview';
 
 renderMarkdown('# Hi <b>'); // '<h1>Hi &lt;b&gt;</h1>\n'
-renderDocument('# Hi', { title: 'Greeting', remoteImages: false }); // a complete page
+renderDocument('# Hi', { title: 'Greeting', lang: 'en', remoteImages: false }); // a complete page
 
 const server = await startServer({ file: 'notes.md', port: 0 });
 server.url; // 'http://127.0.0.1:…/#…', including the session token
