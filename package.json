@@ -1,6 +1,6 @@
 {
   "name": "bboy-markdown-preview",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Local Markdown editor with sanitized live preview and HTML export.",
   "keywords": [
     "markdown",
