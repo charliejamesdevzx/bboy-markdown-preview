@@ -9,7 +9,7 @@ The runtime dependencies are [markdown-it](https://www.npmjs.com/package/markdow
 Requires Node.js 22 or later.
 
 ```bash
-npm install --global github:charliejamesdevzx/bboy-markdown-preview#v1.0.0
+npm install --global github:charliejamesdevzx/bboy-markdown-preview#v1.1.0
 ```
 
 ## Edit with live preview
